@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Currency } from '../types/menu';
-import { Coins, ChevronDown } from 'lucide-react';
+import { Coins, ChevronDown, Check } from 'lucide-react';
 import { currencyConfigs } from '../data/menuData';
 
 interface CurrencySelectorProps {
@@ -39,20 +39,22 @@ export const CurrencySelector: React.FC<CurrencySelectorProps> = ({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/90 border border-emerald-200/80 hover:border-emerald-400 text-stone-800 shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs sm:text-sm font-semibold"
+        className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#fcf8eb] hover:bg-white border border-[#e4dcc2] hover:border-[#c9a15a] text-[#0e331a] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a15a] text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
         title="Moeda / Currency"
       >
-        <span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs">
-          {active.symbol}
-        </span>
-        <span className="hidden sm:inline">{currentCurrency}</span>
-        <ChevronDown className={`w-3.5 h-3.5 text-stone-500 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+        <span className="font-bold text-[#0e331a]">{active.symbol}</span>
+        <span>{currentCurrency}</span>
+        <ChevronDown
+          className={`w-3.5 h-3.5 text-[#425a49] transition-transform duration-150 ${
+            isOpen ? 'rotate-180' : ''
+          }`}
+        />
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-48 rounded-2xl bg-white shadow-xl ring-1 ring-black/10 py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150 border border-emerald-100">
-          <div className="px-3 py-1.5 text-[11px] font-bold text-emerald-800 uppercase tracking-wider border-b border-emerald-50 flex items-center gap-1.5">
-            <Coins className="w-3.5 h-3.5 text-emerald-600" />
+        <div className="absolute left-0 mt-2 w-48 rounded-2xl bg-[#fcf8eb] shadow-xl border border-[#e4dcc2] py-1.5 z-50">
+          <div className="px-3.5 py-2 text-[11px] font-bold text-[#0e331a] border-b border-[#e4dcc2] flex items-center gap-1.5">
+            <Coins className="w-3.5 h-3.5 text-[#c9a15a]" />
             <span>Moeda / Currency</span>
           </div>
           {currencies.map((c) => {
@@ -60,28 +62,27 @@ export const CurrencySelector: React.FC<CurrencySelectorProps> = ({
             return (
               <button
                 key={c.code}
+                type="button"
                 onClick={() => {
                   onSelectCurrency(c.code);
                   setIsOpen(false);
                 }}
-                className={`w-full text-left px-3.5 py-2 flex items-center justify-between text-xs sm:text-sm transition-colors ${
+                className={`w-full text-left px-3.5 py-2 flex items-center justify-between text-xs transition-colors cursor-pointer ${
                   isSelected
-                    ? 'bg-emerald-50 text-emerald-900 font-bold'
-                    : 'text-stone-700 hover:bg-emerald-50/60 font-medium'
+                    ? 'bg-[#f7f1df] text-[#0e331a] font-bold'
+                    : 'text-[#0e331a] hover:bg-[#f7f1df]/60 font-medium'
                 }`}
               >
-                <div className="flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-full bg-stone-100 text-stone-800 flex items-center justify-center text-xs font-bold">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-6 text-center font-bold text-[#0e331a]">
                     {c.symbol}
                   </span>
                   <div>
-                    <div>{c.code}</div>
-                    <div className="text-[10px] text-stone-400">{c.label}</div>
+                    <div className="leading-tight">{c.code}</div>
+                    <div className="text-[10px] text-[#425a49] font-normal">{c.label}</div>
                   </div>
                 </div>
-                {isSelected && (
-                  <span className="w-2 h-2 rounded-full bg-emerald-600" />
-                )}
+                {isSelected && <Check className="w-3.5 h-3.5 text-[#0e331a]" />}
               </button>
             );
           })}

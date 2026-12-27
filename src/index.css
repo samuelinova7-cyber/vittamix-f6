@@ -1,20 +1,54 @@
 @import "tailwindcss";
 
-@keyframes marquee {
-  0% {
-    transform: translateX(0%);
+@theme {
+  --color-vitta-green: #0e331a;
+  --color-vitta-green-mid: #164726;
+  --color-vitta-cream: #f7f1df;
+  --color-vitta-card: #fcf8eb;
+  --color-vitta-border: #e4dcc2;
+  --color-vitta-gold: #c9a15a;
+  --color-vitta-muted: #425a49;
+  --font-script: "Caveat", cursive;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans JP", sans-serif;
+  --font-heading: "Plus Jakarta Sans", "Noto Sans JP", sans-serif;
+}
+
+:root {
+  --vitta-green: #0e331a;
+  --vitta-cream: #f7f1df;
+  --vitta-card: #fcf8eb;
+  --vitta-gold: #c9a15a;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--vitta-cream);
+    color: var(--vitta-green);
+    font-family: "Plus Jakarta Sans", "Noto Sans JP", sans-serif;
   }
-  100% {
-    transform: translateX(-50%);
+
+  body {
+    overflow-x: hidden;
   }
 }
 
-.animate-marquee {
+.font-script {
+  font-family: "Caveat", cursive;
+}
+
+.section-heading-rule {
   display: flex;
-  width: max-content;
-  animation: marquee 28s linear infinite;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
 }
 
-.animate-marquee:hover {
-  animation-play-state: paused;
+.section-heading-rule::before,
+.section-heading-rule::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  max-width: 140px;
+  background-color: #d6cba8;
 }

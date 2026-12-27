@@ -1,25 +1,26 @@
-import React, { useState, useEffect } from 'react';
-import { Language } from '../types/menu';
+import React from 'react';
+import { Currency, Language } from '../types/menu';
 import { translations } from '../data/translations';
+import { LanguageSelector } from './LanguageSelector';
+import { CurrencySelector } from './CurrencySelector';
+import { VITTA_ASSETS } from '../data/assets';
 import {
   Search,
-  Sparkles,
-  Heart,
-  Zap,
   Leaf,
-  Citrus,
-  ShieldCheck,
-  Instagram,
-  Star,
+  Clock,
+  Sun,
+  Globe,
   BookOpen,
   MapPin,
-  Video,
-  Image as ImageIcon,
+  Sparkles,
+  X,
 } from 'lucide-react';
-import { VITTA_ASSETS } from '../data/assets';
 
 interface HeroBannerProps {
   currentLanguage: Language;
+  onSelectLanguage: (lang: Language) => void;
+  currentCurrency: Currency;
+  onSelectCurrency: (curr: Currency) => void;
   searchTerm: string;
   onSearchChange: (value: string) => void;
   activeFilter: string;
@@ -31,236 +32,197 @@ interface HeroBannerProps {
 
 export const HeroBanner: React.FC<HeroBannerProps> = ({
   currentLanguage,
+  onSelectLanguage,
+  currentCurrency,
+  onSelectCurrency,
   searchTerm,
   onSearchChange,
-  activeFilter,
-  onFilterChange,
   onScrollToCategory,
   onOpenFruitGuide,
-  onScrollToIfood,
 }) => {
   const t = translations[currentLanguage];
 
-  // Alternating background state (Video vs Image)
-  const [bgMode, setBgMode] = useState<'video' | 'image'>('video');
-
-  // Automatic alternating cycle every 8 seconds
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setBgMode((prev) => (prev === 'video' ? 'image' : 'video'));
-    }, 9000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const filterTabs = [
-    { id: 'all', label: t.filters.all, icon: Sparkles },
-    { id: 'popular', label: t.filters.favorites, icon: Heart },
-    { id: 'energy', label: t.filters.energy, icon: Zap },
-    { id: 'detox', label: t.filters.detox, icon: Leaf },
-    { id: 'citrus', label: t.filters.citrus, icon: Citrus },
-    { id: 'vegan', label: t.filters.vegan, icon: ShieldCheck },
+  const heroFeatures = [
+    { icon: Leaf, label: t.badgeNatural },
+    { icon: Clock, label: t.badgeFresh },
+    {
+      icon: Sun,
+      label:
+        currentLanguage === 'pt'
+          ? 'Copos 500 ml'
+          : currentLanguage === 'en'
+          ? '500 ml Cups'
+          : currentLanguage === 'es'
+          ? 'Vasos 500 ml'
+          : currentLanguage === 'fr'
+          ? 'Verres 500 ml'
+          : '500mlサイズ',
+    },
+    {
+      icon: Globe,
+      label:
+        currentLanguage === 'pt'
+          ? '5 Idiomas'
+          : currentLanguage === 'en'
+          ? '5 Languages'
+          : currentLanguage === 'es'
+          ? '5 Idiomas'
+          : currentLanguage === 'fr'
+          ? '5 Langues'
+          : '5言語対応',
+    },
   ];
 
-  return (
-    <div className="relative overflow-hidden bg-black text-white pt-8 sm:pt-12 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8 border-b border-stone-800 min-h-[480px] sm:min-h-[540px] flex items-center justify-center">
-      {/* BACKGROUND LAYER 1: VIDEO (Clear, vibrant beach video) */}
-      <div
-        className={`absolute inset-0 w-full h-full transition-opacity duration-1000 pointer-events-none ${
-          bgMode === 'video' ? 'opacity-90' : 'opacity-0'
-        }`}
-      >
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="w-full h-full object-cover scale-105"
-        >
-          <source src={VITTA_ASSETS.heroVideo} type="video/mp4" />
-        </video>
-      </div>
+  const heroHeadingLead: Record<Language, string> = {
+    pt: 'Cardápio Digital',
+    en: 'Digital Menu',
+    es: 'Menú Digital',
+    fr: 'Menu Numérique',
+    ja: 'デジタルメニュー',
+  };
 
-      {/* BACKGROUND LAYER 2: PHOTO (Natural colors) */}
+  const spotLabel: Record<Language, string> = {
+    pt: 'O último quiosque da orla',
+    en: 'The last kiosk on the shore',
+    es: 'El último quiosco de la orilla',
+    fr: 'Le dernier kiosque du bord de mer',
+    ja: '海辺の最後のキオスク',
+  };
+
+  const fruitGuideLabel: Record<Language, string> = {
+    pt: 'Guia das Frutas',
+    en: 'Fruit Guide',
+    es: 'Guía de Frutas',
+    fr: 'Guide des Fruits',
+    ja: 'フルーツ図鑑',
+  };
+
+  return (
+    <section
+      id="inicio"
+      className="relative overflow-hidden border-b border-[#e4dcc2] min-h-[440px] sm:min-h-[480px] flex items-center scroll-mt-16 bg-[#0e331a]"
+    >
+      {/* Restored Hero Video */}
+      <video
+        autoPlay
+        loop
+        muted
+        playsInline
+        poster={VITTA_ASSETS.heroImageBg}
+        className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
+      >
+        <source src={VITTA_ASSETS.heroVideo} type="video/mp4" />
+      </video>
+
+      {/* Warm cream coastal scrim on left for legibility while keeping the video clear on the right */}
       <div
-        className={`absolute inset-0 w-full h-full transition-opacity duration-1000 pointer-events-none bg-cover bg-center ${
-          bgMode === 'image' ? 'opacity-90' : 'opacity-0'
-        }`}
-        style={{ backgroundImage: `url(${VITTA_ASSETS.heroImageBg})` }}
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'linear-gradient(100deg, rgba(247,241,223,0.95) 0%, rgba(247,241,223,0.82) 44%, rgba(14,51,26,0.12) 100%)',
+        }}
       />
 
-      {/* SUBTLE NEUTRAL CONTRAST VIGNETTE (NO GREEN FILM) */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/50 pointer-events-none" />
+      <div className="relative z-10 w-full max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-10 py-10 lg:py-14">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+          {/* Left column: Headline, subtitle, search, utilities, features */}
+          <div className="lg:col-span-6 space-y-5">
+            <div>
+              <h1 className="text-[#0e331a] leading-[1.08] text-balance">
+                <span className="block text-xl sm:text-2xl font-semibold text-[#164726] mb-1">
+                  {heroHeadingLead[currentLanguage] || heroHeadingLead.pt}
+                </span>
+                <span className="block text-5xl sm:text-6xl font-extrabold tracking-[-0.02em]">
+                  Vitta Mix
+                </span>
+              </h1>
+              <p className="mt-3 text-base text-[#0e331a] font-medium flex items-start gap-2 max-w-md leading-relaxed">
+                <Sparkles className="w-4 h-4 text-[#c9a15a] shrink-0 mt-1" />
+                <span>{t.brandSubtitle}</span>
+              </p>
+            </div>
 
-      {/* Manual Background Alternator Switch in top corner */}
-      <button
-        type="button"
-        onClick={() => setBgMode(bgMode === 'video' ? 'image' : 'video')}
-        className="absolute top-3 right-4 sm:right-6 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/40 hover:bg-black/60 text-white/90 text-[11px] font-semibold border border-white/20 backdrop-blur-md transition-all shadow-xs"
-        title="Alternar fundo do Hero (Vídeo / Imagem)"
-      >
-        {bgMode === 'video' ? (
-          <>
-            <Video className="w-3 h-3 text-emerald-400" />
-            <span>Fundo: Vídeo da Praia</span>
-          </>
-        ) : (
-          <>
-            <ImageIcon className="w-3 h-3 text-amber-300" />
-            <span>Fundo: Foto Vitta Mix</span>
-          </>
-        )}
-      </button>
+            {/* Search bar */}
+            <div className="max-w-md">
+              <div className="relative flex items-center">
+                <Search className="w-4 h-4 text-[#425a49] absolute left-4 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchTerm}
+                  onChange={(e) => onSearchChange(e.target.value)}
+                  placeholder={t.searchPlaceholder}
+                  aria-label={t.searchPlaceholder}
+                  className="w-full pl-11 pr-10 py-2.5 rounded-xl bg-[#fcf8eb]/95 text-[#0e331a] placeholder-[#425a49]/75 border border-[#e4dcc2] focus:border-[#0e331a] focus:bg-white shadow-xs outline-none transition-colors text-sm font-medium"
+                />
+                {searchTerm && (
+                  <button
+                    type="button"
+                    onClick={() => onSearchChange('')}
+                    aria-label="Limpar busca"
+                    className="absolute right-3 p-1 rounded-full text-[#425a49] hover:text-[#0e331a] hover:bg-[#e4dcc2]/60 transition-colors"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
 
-      {/* Hero Content */}
-      <div className="relative z-10 max-w-5xl mx-auto text-center w-full">
-        {/* Location & Beach Banner */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-300/40 text-xs font-bold mb-4 backdrop-blur-md shadow-xs animate-in fade-in">
-          <MapPin className="w-3.5 h-3.5 text-amber-400 flex-shrink-0 animate-bounce" />
-          <span>Praia do Francês • O último quiosque da orla</span>
-        </div>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <LanguageSelector
+                  currentLanguage={currentLanguage}
+                  onSelectLanguage={onSelectLanguage}
+                />
+                <CurrencySelector
+                  currentCurrency={currentCurrency}
+                  onSelectCurrency={onSelectCurrency}
+                />
+                <button
+                  type="button"
+                  onClick={onOpenFruitGuide}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#fcf8eb] hover:bg-white border border-[#e4dcc2] hover:border-[#c9a15a] text-[#0e331a] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <BookOpen className="w-3.5 h-3.5 text-[#c9a15a]" />
+                  <span>{fruitGuideLabel[currentLanguage] || fruitGuideLabel.pt}</span>
+                </button>
+              </div>
+            </div>
 
-        {/* Top Feature Badges */}
-        <div className="flex flex-wrap items-center justify-center gap-2 mb-4">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-800/80 text-emerald-200 border border-emerald-700/60 shadow-xs backdrop-blur-xs">
-            <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-            {t.badgeNatural}
-          </span>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/30 shadow-xs backdrop-blur-xs">
-            <Citrus className="w-3.5 h-3.5 text-amber-300" />
-            {t.badgeFresh}
-          </span>
-          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/20 text-purple-200 border border-purple-400/30 shadow-xs backdrop-blur-xs">
-            <span>🇧🇷 🇬🇧 🇪🇸 🇫🇷 🇯🇵 5 Idiomas</span>
-          </span>
-        </div>
+            {/* Compact 4-item feature strip */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-md pt-2 border-t border-[#0e331a]/15">
+              {heroFeatures.map((feat, idx) => {
+                const Icon = feat.icon;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => onScrollToCategory('special_juices')}
+                    className="flex flex-col items-center text-center gap-1 py-1.5 group cursor-pointer"
+                  >
+                    <Icon className="w-4 h-4 text-[#0e331a] group-hover:text-[#c9a15a] transition-colors" />
+                    <span className="text-[11px] font-bold text-[#0e331a] leading-tight">
+                      {feat.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
-        {/* Hero Title */}
-        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white font-heading leading-tight sm:leading-none mb-3 drop-shadow-sm">
-          Vitta Mix <span className="bg-gradient-to-r from-amber-300 via-emerald-300 to-lime-300 bg-clip-text text-transparent">— Cardápio Completo</span>
-        </h1>
-        <p className="text-sm sm:text-lg text-emerald-100/90 max-w-2xl mx-auto font-normal mb-6 drop-shadow-xs">
-          {t.brandSubtitle}
-        </p>
-
-        {/* Quick Social & Delivery Shortcut Pill bar */}
-        <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-8 text-xs">
-          {onScrollToIfood && (
-            <button
-              onClick={onScrollToIfood}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-rose-600/90 hover:bg-rose-600 text-white font-bold transition-all backdrop-blur-xs border border-rose-400/40 shadow-sm"
-            >
-              <span>🛵 Peça pelo iFood</span>
-            </button>
-          )}
-
-          <a
-            href="https://www.instagram.com/vittamix.oficial"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-medium transition-all backdrop-blur-xs border border-white/20"
-          >
-            <Instagram className="w-3.5 h-3.5 text-pink-400" />
-            <span>Instagram: <strong>@vittamix.oficial</strong></span>
-          </a>
-
-          <a
-            href="https://www.google.com/maps/search/Vitta+Mix+Praia+do+Frances"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-medium transition-all backdrop-blur-xs border border-white/20"
-          >
-            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-            <span>Avalie 5 Estrelas no Google</span>
-          </a>
-
-          <button
-            onClick={onOpenFruitGuide}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-600/70 hover:bg-emerald-600 text-emerald-100 font-medium transition-all backdrop-blur-xs border border-emerald-400/30"
-          >
-            <BookOpen className="w-3.5 h-3.5 text-lime-300" />
-            <span>Frutas Nativas Raras</span>
-          </button>
-        </div>
-
-        {/* Search Bar */}
-        <div className="max-w-xl mx-auto relative mb-6">
-          <div className="relative flex items-center">
-            <Search className="w-5 h-5 text-emerald-300 absolute left-4 pointer-events-none" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder={t.searchPlaceholder}
-              className="w-full pl-11 pr-10 py-3.5 rounded-2xl bg-white/15 hover:bg-white/20 focus:bg-white text-stone-100 focus:text-stone-900 placeholder-emerald-100/70 focus:placeholder-stone-400 border border-emerald-400/40 focus:border-emerald-500 shadow-xl backdrop-blur-md outline-none transition-all text-sm sm:text-base font-medium"
-            />
-            {searchTerm && (
-              <button
-                type="button"
-                onClick={() => onSearchChange('')}
-                className="absolute right-3.5 text-stone-400 hover:text-stone-600 text-xs px-2 py-1 rounded-md bg-white/20"
-              >
-                ✕
-              </button>
-            )}
+          {/* Right column: Open space over the video + Orla badge */}
+          <div className="lg:col-span-6 flex justify-start lg:justify-end">
+            <div className="bg-[#0e331a]/95 text-white px-4 py-3 rounded-2xl flex items-center gap-2.5 shadow-lg backdrop-blur-xs">
+              <MapPin className="w-5 h-5 text-[#c9a15a] shrink-0" />
+              <div className="leading-tight">
+                <div className="text-xs sm:text-sm font-bold">
+                  {spotLabel[currentLanguage] || spotLabel.pt}
+                </div>
+                <div className="text-[11px] text-[#e6dfd1] font-medium">
+                  Praia do Francês · AL
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-
-        {/* Fast Category Jump Buttons */}
-        <div className="flex flex-wrap items-center justify-center gap-2 mb-6">
-          <button
-            onClick={() => onScrollToCategory('special_juices')}
-            className="px-3 py-1.5 rounded-xl bg-emerald-900/80 hover:bg-emerald-800 text-emerald-100 text-xs font-semibold border border-emerald-600/40 transition-colors backdrop-blur-xs"
-          >
-            🥤 {t.categories.special_juices}
-          </button>
-          <button
-            onClick={() => onScrollToCategory('acai_mix')}
-            className="px-3 py-1.5 rounded-xl bg-purple-950/80 hover:bg-purple-900 text-purple-200 text-xs font-semibold border border-purple-700/50 transition-colors backdrop-blur-xs"
-          >
-            🫐 {t.categories.acai_mix}
-          </button>
-          <button
-            onClick={() => onScrollToCategory('addons')}
-            className="px-3 py-1.5 rounded-xl bg-emerald-900/80 hover:bg-emerald-800 text-emerald-100 text-xs font-semibold border border-emerald-600/40 transition-colors backdrop-blur-xs"
-          >
-            💪 {t.categories.addons}
-          </button>
-          <button
-            onClick={() => onScrollToCategory('pulp_juices')}
-            className="px-3 py-1.5 rounded-xl bg-emerald-900/80 hover:bg-emerald-800 text-emerald-100 text-xs font-semibold border border-emerald-600/40 transition-colors backdrop-blur-xs"
-          >
-            🥭 {t.categories.pulp_juices}
-          </button>
-          <button
-            onClick={() => onScrollToCategory('drinks_snacks')}
-            className="px-3 py-1.5 rounded-xl bg-emerald-900/80 hover:bg-emerald-800 text-emerald-100 text-xs font-semibold border border-emerald-600/40 transition-colors backdrop-blur-xs"
-          >
-            🥖 {t.categories.drinks_snacks}
-          </button>
-        </div>
-
-        {/* Filter Pills */}
-        <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
-          {filterTabs.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeFilter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => onFilterChange(tab.id)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all shadow-xs backdrop-blur-xs ${
-                  isActive
-                    ? 'bg-amber-400 text-emerald-950 font-bold scale-105 shadow-md shadow-amber-400/20'
-                    : 'bg-emerald-950/70 text-emerald-200 hover:bg-emerald-900 hover:text-white border border-emerald-700/50'
-                }`}
-              >
-                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-emerald-950' : 'text-emerald-300'}`} />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
       </div>
-    </div>
+    </section>
   );
 };

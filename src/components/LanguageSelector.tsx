@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Language } from '../types/menu';
-import { Globe, ChevronDown } from 'lucide-react';
+import { Globe, ChevronDown, Check } from 'lucide-react';
 
 interface LanguageSelectorProps {
   currentLanguage: Language;
@@ -39,18 +39,22 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 dark:bg-stone-800/90 border border-emerald-200/80 hover:border-emerald-400 text-stone-800 dark:text-stone-100 shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs sm:text-sm font-medium"
+        className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#fcf8eb] hover:bg-white border border-[#e4dcc2] hover:border-[#c9a15a] text-[#0e331a] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a15a] text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
         title="Alterar idioma / Switch language"
       >
-        <span className="text-base sm:text-lg leading-none">{activeLang.flag}</span>
-        <span className="font-semibold">{activeLang.label}</span>
-        <ChevronDown className={`w-3.5 h-3.5 text-stone-500 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+        <span className="text-sm leading-none">{activeLang.flag}</span>
+        <span>{activeLang.label}</span>
+        <ChevronDown
+          className={`w-3.5 h-3.5 text-[#425a49] transition-transform duration-150 ${
+            isOpen ? 'rotate-180' : ''
+          }`}
+        />
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-52 rounded-2xl bg-white shadow-xl ring-1 ring-black/10 py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150 border border-emerald-100">
-          <div className="px-3 py-1.5 text-[11px] font-bold text-emerald-800 uppercase tracking-wider border-b border-emerald-50 flex items-center gap-1.5">
-            <Globe className="w-3.5 h-3.5 text-emerald-600" />
+        <div className="absolute left-0 mt-2 w-52 rounded-2xl bg-[#fcf8eb] shadow-xl border border-[#e4dcc2] py-1.5 z-50">
+          <div className="px-3.5 py-2 text-[11px] font-bold text-[#0e331a] border-b border-[#e4dcc2] flex items-center gap-1.5">
+            <Globe className="w-3.5 h-3.5 text-[#c9a15a]" />
             <span>Idiomas / Languages</span>
           </div>
           {languages.map((lang) => {
@@ -58,26 +62,27 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
             return (
               <button
                 key={lang.code}
+                type="button"
                 onClick={() => {
                   onSelectLanguage(lang.code);
                   setIsOpen(false);
                 }}
-                className={`w-full text-left px-3.5 py-2.5 flex items-center justify-between text-xs sm:text-sm transition-colors ${
+                className={`w-full text-left px-3.5 py-2.5 flex items-center justify-between text-xs transition-colors cursor-pointer ${
                   isSelected
-                    ? 'bg-emerald-50 text-emerald-900 font-bold'
-                    : 'text-stone-700 hover:bg-emerald-50/60 hover:text-emerald-950 font-normal'
+                    ? 'bg-[#f7f1df] text-[#0e331a] font-bold'
+                    : 'text-[#0e331a] hover:bg-[#f7f1df]/60 font-medium'
                 }`}
               >
                 <div className="flex items-center gap-2.5">
-                  <span className="text-lg leading-none">{lang.flag}</span>
+                  <span className="text-base leading-none">{lang.flag}</span>
                   <div>
                     <div className="leading-tight">{lang.label}</div>
-                    <div className="text-[10px] text-stone-400">{lang.nativeName}</div>
+                    <div className="text-[10px] text-[#425a49] font-normal">
+                      {lang.nativeName}
+                    </div>
                   </div>
                 </div>
-                {isSelected && (
-                  <span className="w-2 h-2 rounded-full bg-emerald-600 ring-2 ring-emerald-200" />
-                )}
+                {isSelected && <Check className="w-3.5 h-3.5 text-[#0e331a]" />}
               </button>
             );
           })}

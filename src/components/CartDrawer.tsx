@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { CartItem, Currency, Language } from '../types/menu';
 import { translations } from '../data/translations';
 import { currencyConfigs } from '../data/menuData';
-import { X, Trash2, ShoppingBag, Plus, Minus, MessageCircle, Copy, Check, Sparkles } from 'lucide-react';
+import { X, Trash2, ShoppingBag, Plus, Minus, MessageCircle, Copy, Check } from 'lucide-react';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -33,7 +33,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   const totalBRL = cartItems.reduce((acc, item) => acc + item.itemTotalBRL, 0);
 
-  // Generate WhatsApp formatted message
   const generateOrderText = () => {
     let message = `🌿 *PEDIDO — VITTA MIX*\n`;
     message += `📅 Data: ${new Date().toLocaleDateString()}\n`;
@@ -75,33 +74,32 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   };
 
   const handleCopyOrder = () => {
-    const text = generateOrderText();
-    navigator.clipboard.writeText(text);
+    navigator.clipboard.writeText(generateOrderText());
     setCopiedToast(true);
     setTimeout(() => setCopiedToast(false), 2500);
   };
 
   const handleSendWhatsApp = () => {
-    const text = generateOrderText();
-    const encoded = encodeURIComponent(text);
-    // WhatsApp direct URL (user can send to their local store or contact)
-    window.open(`https://api.whatsapp.com/send?text=${encoded}`, '_blank');
+    const encoded = encodeURIComponent(generateOrderText());
+    window.open(
+      `https://wa.me/558299350362?text=${encoded}`,
+      '_blank',
+      'noopener,noreferrer'
+    );
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-black/60 backdrop-blur-xs flex justify-end animate-in fade-in duration-200">
-      <div className="w-full max-w-md bg-white h-full shadow-2xl flex flex-col justify-between">
-        {/* Drawer Header */}
-        <div className="p-4 sm:p-5 border-b border-stone-200 bg-emerald-950 text-white flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-emerald-800 flex items-center justify-center">
-              <ShoppingBag className="w-4 h-4 text-emerald-300" />
-            </div>
+    <div className="fixed inset-0 z-50 overflow-hidden bg-[#0e331a]/55 backdrop-blur-xs flex justify-end">
+      <div className="w-full max-w-md bg-[#f7f1df] h-full shadow-2xl flex flex-col justify-between border-l border-[#e4dcc2]">
+        {/* Header */}
+        <div className="p-5 bg-[#0e331a] text-[#f7f1df] flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <ShoppingBag className="w-5 h-5 text-[#c9a15a]" />
             <div>
-              <h2 className="font-extrabold text-base sm:text-lg font-heading leading-tight">
+              <h2 className="font-bold text-base sm:text-lg leading-tight">
                 {t.cart.title}
               </h2>
-              <span className="text-xs text-emerald-300">
+              <span className="text-xs text-[#e6dfd1]/80 tabular-nums">
                 {cartItems.length} {t.cart.itemsCount}
               </span>
             </div>
@@ -109,23 +107,24 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-full hover:bg-emerald-900 text-stone-300 hover:text-white transition-colors"
+            aria-label="Fechar sacola"
+            className="p-2 rounded-full hover:bg-[#164726] text-[#e6dfd1] hover:text-white transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Drawer Body - Items List */}
-        <div className="p-4 sm:p-5 overflow-y-auto flex-1 space-y-3">
+        {/* Body */}
+        <div className="p-5 overflow-y-auto flex-1 space-y-3">
           {cartItems.length === 0 ? (
-            <div className="py-16 text-center text-stone-500">
-              <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3">
-                <ShoppingBag className="w-8 h-8" />
+            <div className="py-16 text-center text-[#425a49]">
+              <div className="w-14 h-14 rounded-full bg-[#fcf8eb] border border-[#e4dcc2] text-[#0e331a] flex items-center justify-center mx-auto mb-3">
+                <ShoppingBag className="w-6 h-6" />
               </div>
-              <h3 className="font-bold text-stone-800 text-base mb-1">
+              <h3 className="font-bold text-[#0e331a] text-base mb-1">
                 {t.cart.emptyTitle}
               </h3>
-              <p className="text-xs sm:text-sm text-stone-500 max-w-xs mx-auto">
+              <p className="text-xs sm:text-sm max-w-xs mx-auto leading-relaxed">
                 {t.cart.emptySubtitle}
               </p>
             </div>
@@ -135,39 +134,38 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               return (
                 <div
                   key={item.cartItemId}
-                  className="p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80 flex flex-col gap-2 relative group hover:border-emerald-300 transition-colors"
+                  className="p-4 rounded-xl bg-[#fcf8eb] border border-[#e4dcc2] flex flex-col gap-2"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h4 className="font-bold text-stone-900 text-sm leading-snug">
+                      <h4 className="font-bold text-[#0e331a] text-sm leading-snug">
                         {name}
                       </h4>
                       {item.size && (
-                        <span className="text-xs font-semibold text-emerald-800 bg-emerald-100/70 px-2 py-0.5 rounded-md inline-block mt-0.5">
-                          {item.size.name[currentLanguage] || item.size.name.pt} ({item.size.volumeOrLabel})
-                        </span>
+                        <p className="text-xs text-[#425a49] tabular-nums mt-0.5">
+                          {item.size.name[currentLanguage] || item.size.name.pt} · {item.size.volumeOrLabel}
+                        </p>
                       )}
                     </div>
                     <button
                       type="button"
                       onClick={() => onRemoveItem(item.cartItemId)}
-                      className="text-stone-400 hover:text-rose-600 p-1 rounded-md transition-colors"
-                      title="Remover item"
+                      className="text-[#425a49]/60 hover:text-[#b83b3b] p-1 rounded-md transition-colors cursor-pointer"
+                      aria-label="Remover item"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
 
-                  {/* Add-ons & condensed milk info */}
                   {item.selectedAddons.length > 0 && (
-                    <div className="text-[11px] text-stone-600 bg-white p-2 rounded-xl border border-stone-100">
-                      <span className="font-bold text-emerald-800 block mb-0.5">
+                    <div className="text-xs text-[#425a49] border-t border-[#e4dcc2]/80 pt-2">
+                      <span className="font-semibold text-[#0e331a] block mb-0.5">
                         {t.cart.addonsIncluded}
                       </span>
-                      <ul className="list-disc list-inside space-y-0.5">
+                      <ul className="space-y-0.5">
                         {item.selectedAddons.map((addon) => (
-                          <li key={addon.id}>
-                            {addon.name[currentLanguage] || addon.name.pt} (+{currency.format(addon.price, currency.rateFromBRL)})
+                          <li key={addon.id} className="tabular-nums">
+                            + {addon.name[currentLanguage] || addon.name.pt} ({currency.format(addon.price, currency.rateFromBRL)})
                           </li>
                         ))}
                       </ul>
@@ -175,45 +173,46 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   )}
 
                   {item.condensedMilkChoice === 'yes' && (
-                    <div className="text-[11px] text-amber-800 bg-amber-50 px-2 py-1 rounded-md font-medium">
-                      🥛 Com leite condensado (+ cremoso)
-                    </div>
+                    <p className="text-xs text-[#164726] font-medium">
+                      Com leite condensado
+                    </p>
                   )}
                   {item.condensedMilkChoice === 'no' && (
-                    <div className="text-[11px] text-stone-600 bg-stone-100 px-2 py-1 rounded-md font-medium">
-                      🍃 Sem leite condensado (leve)
-                    </div>
+                    <p className="text-xs text-[#425a49] font-medium">
+                      Sem leite condensado (versão leve)
+                    </p>
                   )}
 
                   {item.customNotes && (
-                    <div className="text-[11px] text-stone-500 italic bg-white px-2 py-1 rounded-md border border-stone-100">
-                      "{item.customNotes}"
-                    </div>
+                    <p className="text-xs text-[#425a49] italic">
+                      “{item.customNotes}”
+                    </p>
                   )}
 
-                  {/* Quantity and Price */}
-                  <div className="flex items-center justify-between pt-1 border-t border-stone-200/60 mt-1">
-                    <div className="flex items-center gap-2 bg-white px-2 py-1 rounded-xl border border-stone-200">
+                  <div className="flex items-center justify-between pt-2.5 border-t border-[#e4dcc2]/80 mt-1">
+                    <div className="flex items-center gap-2 bg-[#f7f1df] px-2 py-1 rounded-full border border-[#e4dcc2]">
                       <button
                         type="button"
                         onClick={() => onUpdateQuantity(item.cartItemId, -1)}
-                        className="text-stone-600 hover:text-emerald-700 p-0.5"
+                        aria-label="Diminuir quantidade"
+                        className="text-[#0e331a] hover:text-[#c9a15a] p-1 cursor-pointer"
                       >
                         <Minus className="w-3 h-3" />
                       </button>
-                      <span className="font-black text-xs min-w-4 text-center">
+                      <span className="font-bold text-xs min-w-4 text-center tabular-nums text-[#0e331a]">
                         {item.quantity}
                       </span>
                       <button
                         type="button"
                         onClick={() => onUpdateQuantity(item.cartItemId, 1)}
-                        className="text-stone-600 hover:text-emerald-700 p-0.5"
+                        aria-label="Aumentar quantidade"
+                        className="text-[#0e331a] hover:text-[#c9a15a] p-1 cursor-pointer"
                       >
                         <Plus className="w-3 h-3" />
                       </button>
                     </div>
 
-                    <div className="font-black text-stone-900 text-sm">
+                    <div className="font-extrabold text-[#0e331a] text-sm tabular-nums">
                       {currency.format(item.itemTotalBRL, currency.rateFromBRL)}
                     </div>
                   </div>
@@ -223,11 +222,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           )}
 
           {cartItems.length > 0 && (
-            <div className="text-right pt-2">
+            <div className="text-right pt-1">
               <button
                 type="button"
                 onClick={onClearCart}
-                className="text-xs text-rose-600 hover:text-rose-800 font-semibold underline underline-offset-2"
+                className="text-xs text-[#425a49] hover:text-[#b83b3b] font-semibold underline underline-offset-2 cursor-pointer"
               >
                 {t.cart.clearCart}
               </button>
@@ -235,55 +234,52 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           )}
         </div>
 
-        {/* Drawer Footer with Actions */}
+        {/* Footer */}
         {cartItems.length > 0 && (
-          <div className="p-4 sm:p-5 border-t border-stone-200 bg-stone-50 space-y-3">
-            {/* Total display */}
+          <div className="p-5 border-t border-[#e4dcc2] bg-[#fcf8eb] space-y-3">
             <div className="flex items-baseline justify-between">
-              <span className="text-xs font-bold text-stone-600 uppercase tracking-wide">
+              <span className="text-xs font-bold text-[#425a49] uppercase tracking-wide">
                 {t.cart.subtotal}
               </span>
-              <div className="text-right">
-                <span className="text-2xl font-black text-emerald-950 font-heading">
+              <div className="text-right tabular-nums">
+                <span className="text-2xl font-extrabold text-[#0e331a]">
                   {currency.format(totalBRL, currency.rateFromBRL)}
                 </span>
                 {currentCurrency !== 'BRL' && (
-                  <div className="text-[11px] text-stone-400">
-                    (R$ {totalBRL.toFixed(2)})
+                  <div className="text-xs text-[#425a49]">
+                    R$ {totalBRL.toFixed(2)}
                   </div>
                 )}
               </div>
             </div>
 
-            {/* Delivery/Order notice */}
-            <p className="text-[11px] text-stone-500 leading-tight">
+            <p className="text-xs text-[#425a49] leading-relaxed">
               {t.cart.deliveryOrPickupNote}
             </p>
 
-            {/* Action Buttons */}
-            <div className="space-y-2">
+            <div className="space-y-2 pt-1">
               <button
                 type="button"
                 onClick={handleSendWhatsApp}
-                className="w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition-all transform active:scale-98"
+                className="w-full py-3 px-4 rounded-full bg-[#0e331a] hover:bg-[#164726] text-[#f7f1df] font-bold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
-                <MessageCircle className="w-4 h-4 text-white fill-white" />
+                <MessageCircle className="w-4 h-4 text-[#25d366]" />
                 <span>{t.cart.whatsappOrderButton}</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleCopyOrder}
-                className="w-full py-2.5 px-4 rounded-2xl bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all"
+                className="w-full py-2.5 px-4 rounded-full bg-[#f7f1df] hover:bg-[#e4dcc2] text-[#0e331a] border border-[#e4dcc2] font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 {copiedToast ? (
                   <>
-                    <Check className="w-4 h-4 text-emerald-600" />
-                    <span className="text-emerald-700 font-black">{t.cart.orderCopied}</span>
+                    <Check className="w-4 h-4 text-[#0e331a]" />
+                    <span>{t.cart.orderCopied}</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="w-4 h-4 text-stone-600" />
+                    <Copy className="w-4 h-4" />
                     <span>{t.cart.copyOrderButton}</span>
                   </>
                 )}
